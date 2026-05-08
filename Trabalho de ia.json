@@ -1,0 +1,138 @@
+{
+  "name": "Trabalho de ia",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6d35f302-5bd8-4355-9114-86e794839d05",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const NUMERO_EXECUCOES = 15;\nlet loopItems = [];\n\nfor (let i = 1; i <= NUMERO_EXECUCOES; i++) {\n  loopItems.push({\n    json: {\n      execucao_id: i,\n      variante: \"Steepest Ascent com Random Restart\",\n      limite_reinicios: 100,\n      limite_iteracoes: 1000\n    }\n  });\n}\n\nreturn loopItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "640cf66c-dc4f-4c4b-9302-96d7e21fe156",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "507753ae-143a-4780-a27e-52c65907fbd3",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ia_python_api:5000/executar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"execucao_id\": {{$json.execucao_id}},\n  \"variante\": \"{{$json.variante}}\",\n  \"limite_reinicios\": {{$json.limite_reinicios}},\n  \"limite_iteracoes\": {{$json.limite_iteracoes}}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        208
+      ],
+      "id": "d1385c81-8005-48e4-8878-38b5a8df10a3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "19ae2e35-f0f9-4a7f-9be5-9db62da81d62",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aac72967-d684-4fcc-b9f9-034b0a2d6c3f",
+  "meta": {
+    "instanceId": "427f90bb5ba393440c93c88593d47b205b14551bf5a9795ec0712d8892f532f7"
+  },
+  "id": "GlEicu9ngzYSR9It",
+  "tags": []
+}

@@ -1,0 +1,43 @@
+
+services:
+  # 1. O SEU SERVIDOR PYTHON (A API)
+  ia_api:
+    build: .
+    container_name: ia_python_api
+    ports:
+      - "5000:5000"
+    restart: always
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - trab1_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/executar || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # 2. O SERVIDOR DO N8N
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n_orquestrador
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+    volumes:
+      - ./n8n_dados:/home/node/.n8n
+      # Pasta para você resgatar o CSV gerado no final
+      - ./arquivos_saida:/arquivos 
+    restart: always
+    networks:
+      - trab1_network
+    depends_on:
+      - ia_api
+
+networks:
+  trab1_network:
+    driver: bridge
